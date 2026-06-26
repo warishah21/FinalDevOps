@@ -1,0 +1,290 @@
+﻿@model finalproject.Models.StudentSignUpViewModel
+
+@{
+    ViewData["Title"] = "Student Sign Up - internConnect";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="signup-wrapper">
+    <div class="signup-card">
+
+        <div class="card-header">STUDENT SIGN UP</div>
+
+        <div class="card-body">
+
+            <!-- Illustration -->
+            <div class="illustration">
+                <img src="~/images/student.svg" alt="Student" />
+            </div>
+
+            <!-- Form -->
+            <div class="form-section">
+                <h2 class="card-title">Create Your Intern Profile &amp; Find Perfect Roles</h2>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert-error">
+                        @Html.ValidationSummary(false, "", new { @class = "mb-0" })
+                    </div>
+                }
+
+                <form asp-action="Index" asp-controller="StudentSignUp" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <!-- Row 1: First & Last Name -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="FirstName">First Name</label>
+                            <input asp-for="FirstName" class="form-control" />
+                            <span asp-validation-for="FirstName" class="field-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="LastName">Last Name</label>
+                            <input asp-for="LastName" class="form-control" />
+                            <span asp-validation-for="LastName" class="field-error"></span>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Email -->
+                    <div class="form-group">
+                        <label asp-for="Email">University/College Email Address</label>
+                        <input asp-for="Email" class="form-control" type="email"
+                               placeholder="yourname@university.edu" />
+                        <span asp-validation-for="Email" class="field-error"></span>
+                    </div>
+
+                    <!-- Row 3: Passwords -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="Password">Create Password</label>
+                            <input asp-for="Password" class="form-control" type="password" />
+                            <span asp-validation-for="Password" class="field-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="ConfirmPassword">Confirm Password</label>
+                            <input asp-for="ConfirmPassword" class="form-control" type="password" />
+                            <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+                        </div>
+                    </div>
+
+                    <!-- Row 4: Academic Year -->
+                    <div class="form-group">
+                        <label asp-for="AcademicYear">Current Academic Year</label>
+                        <div class="select-wrapper">
+                            <select asp-for="AcademicYear" class="form-control">
+                                <option value="">Current Academic Year</option>
+                                <option value="1st Year">1st Year</option>
+                                <option value="2nd Year">2nd Year</option>
+                                <option value="3rd Year">3rd Year</option>
+                                <option value="4th Year">4th Year</option>
+                                <option value="Postgraduate">Postgraduate</option>
+                                <option value="PhD">PhD</option>
+                            </select>
+                            <span class="select-arrow">&#8964;</span>
+                        </div>
+                        <span asp-validation-for="AcademicYear" class="field-error"></span>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="btn-create">CREATE MY ACCOUNT</button>
+
+                    <!-- Terms -->
+                    <p class="terms-text">
+                        By signing up, you agree to our
+                        <a asp-controller="Home" asp-action="Terms">Terms of Service</a> and
+                        <a asp-controller="Home" asp-action="Privacy">Privacy Policy</a>.
+                    </p>
+
+                    <!-- Login link -->
+                    <p class="login-link">
+                        Already have an account?
+                        <a asp-controller="Home" asp-action="Login"
+                           asp-route-userType="Student">Log In Here</a>
+                    </p>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}
+
+<style>
+    body { background-color: #f0ede8; font-family: 'Segoe UI', sans-serif; }
+
+    .signup-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - 120px);
+        padding: 30px 16px;
+    }
+
+    .signup-card {
+        background: #fff;
+        border-radius: 10px;
+        overflow: hidden;
+        width: 100%;
+        max-width: 950px;
+        box-shadow: 0 2px 14px rgba(0,0,0,0.09);
+    }
+
+    .card-header {
+        background-color: #1a3a6b;
+        color: #fff;
+        text-align: center;
+        padding: 18px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .card-body {
+        display: flex;
+        gap: 10px;
+        padding: 36px 36px 32px;
+        background: #eef1f8;
+        align-items: center;
+    }
+
+    /* Illustration */
+    .illustration {
+        flex: 0 0 280px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+    }
+
+    .illustration img {
+        max-width: 100%;
+        max-height: 340px;
+        object-fit: contain;
+    }
+
+    /* Form */
+    .form-section { flex: 1; min-width: 0; }
+
+    .card-title {
+        font-size: 1.65rem;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 22px;
+        line-height: 1.3;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 14px;
+    }
+
+    .form-group label {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    .form-control {
+        padding: 10px 12px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 0.92rem;
+        background: #fff;
+        outline: none;
+        width: 100%;
+        box-sizing: border-box;
+        transition: border-color 0.2s;
+    }
+
+    .form-control:focus { border-color: #1a3a6b; }
+
+    /* Custom select */
+    .select-wrapper { position: relative; }
+
+    .select-wrapper select {
+        appearance: none;
+        -webkit-appearance: none;
+        padding-right: 36px;
+        cursor: pointer;
+    }
+
+    .select-arrow {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.2rem;
+        color: #555;
+        pointer-events: none;
+    }
+
+    /* Button */
+    .btn-create {
+        width: 100%;
+        padding: 14px;
+        background-color: #1a3a6b;
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 6px;
+        transition: background 0.2s;
+    }
+
+    .btn-create:hover { background-color: #15306099; }
+
+    /* Links */
+    .terms-text {
+        font-size: 0.83rem;
+        color: #555;
+        text-align: center;
+        margin-top: 12px;
+    }
+
+    .terms-text a, .login-link a {
+        color: #1a3a6b;
+        text-decoration: underline;
+    }
+
+    .login-link {
+        font-size: 0.9rem;
+        color: #444;
+        text-align: center;
+        margin-top: 8px;
+    }
+
+    /* Error */
+    .field-error { color: #c0392b; font-size: 0.8rem; margin-top: 3px; }
+
+    .alert-error {
+        background: #fdecea;
+        border: 1px solid #f5c6cb;
+        border-radius: 5px;
+        padding: 10px 14px;
+        color: #c0392b;
+        font-size: 0.88rem;
+        margin-bottom: 14px;
+    }
+
+    /* Responsive */
+    @@media (max-width: 700px) {
+        .illustration { display: none; }
+        .form-row { grid-template-columns: 1fr; }
+        .card-body { padding: 24px 18px; }
+        .card-title { font-size: 1.3rem; }
+    }
+</style>

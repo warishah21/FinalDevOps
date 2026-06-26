@@ -1,0 +1,70 @@
+﻿@model finalproject.Models.AppStep1ViewModel
+@{
+    Layout = null; ViewBag.CurrentStep = 1;
+}
+@await Html.PartialAsync("_AppNavBar")
+
+<div class="apply-wrapper">
+    <div class="apply-card">
+        <h2 class="apply-title">
+            Apply to @ViewBag.Job?.JobTitle - @(ViewBag.Job?.CompanyName ?? ViewBag.Job?.Employer?.CompanyName)
+        </h2>
+
+        @await Html.PartialAsync("_StepBar", 1)
+
+        <h3 class="section-title">Personal Info</h3>
+
+        <form asp-action="Step1" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="JobId" />
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>First Name *</label>
+                    <input asp-for="FirstName" class="form-control" />
+                    <span asp-validation-for="FirstName" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label>Last Name *</label>
+                    <input asp-for="LastName" class="form-control" />
+                    <span asp-validation-for="LastName" class="field-error"></span>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input asp-for="Email" type="email" class="form-control" />
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input asp-for="Phone" type="tel" class="form-control" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Address</label>
+                <input asp-for="Address" class="form-control" />
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>LinkedIn URL</label>
+                    <input asp-for="LinkedInUrl" class="form-control" placeholder="https://linkedin.com/in/..." />
+                </div>
+                <div class="form-group">
+                    <label>Portfolio / GitHub</label>
+                    <input asp-for="PortfolioUrl" class="form-control" placeholder="https://..." />
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a asp-controller="StudentDashboard" asp-action="Index"
+                   class="btn-back">← Back to Jobs</a>
+                <button type="submit" class="btn-next">Continue to Education →</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

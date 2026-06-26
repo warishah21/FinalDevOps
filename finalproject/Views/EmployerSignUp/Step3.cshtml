@@ -1,0 +1,72 @@
+﻿@model finalproject.Models.EmployerStep3ViewModel
+@{
+    ViewData["Title"] = "Employer Sign Up - Step 3"; Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="signup-wrapper">
+    <div class="signup-card">
+        <div class="card-header">EMPLOYER SIGN UP</div>
+        <div class="card-body">
+            <div class="left-section">
+                <h2 class="card-title">Join the internConnect network and find your next star intern</h2>
+
+                @await Html.PartialAsync("_StepProgress", 3)
+
+                <h3 class="step-title">Step 3: Job Details</h3>
+
+                <form asp-action="Step3" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="InternshipRole">Internship Role</label>
+                            <input asp-for="InternshipRole" class="form-control" />
+                            <span asp-validation-for="InternshipRole" class="field-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="InternshipType">Type</label>
+                            <select asp-for="InternshipType" class="form-control">
+                                <option value="">-- Select --</option>
+                                <option value="Remote">Remote</option>
+                                <option value="Onsite">Onsite</option>
+                                <option value="Hybrid">Hybrid</option>
+                            </select>
+                            <span asp-validation-for="InternshipType" class="field-error"></span>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="Duration">Duration</label>
+                            <input asp-for="Duration" class="form-control" placeholder="e.g. 3 months" />
+                        </div>
+                        <div class="form-group check-group">
+                            <input asp-for="IsPaid" type="checkbox" id="isPaid" />
+                            <label for="isPaid">Paid Internship?</label>
+                        </div>
+                    </div>
+                    <div class="form-group full-width">
+                        <label asp-for="JobDescription">Job Description</label>
+                        <textarea asp-for="JobDescription" class="form-control" rows="3"
+                                  placeholder="Describe responsibilities, requirements..."></textarea>
+                    </div>
+
+                    <div class="btn-row">
+                        <a asp-action="Step2" class="btn-back">← Back</a>
+                        <button type="submit" class="btn-next">Next Step</button>
+                    </div>
+                </form>
+
+                <p class="login-link">
+                    Already have an account?
+                    <a asp-controller="Home" asp-action="Login" asp-route-userType="Employer">Log in here.</a>
+                </p>
+            </div>
+            <div class="illustration">
+                <img src="~/images/employer.svg" alt="Employer" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

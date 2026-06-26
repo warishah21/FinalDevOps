@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: internconnect-db
+    environment:
+      SA_PASSWORD: "YourStrong@Passw0rd"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - internconnect-net
+    restart: unless-stopped
+
+  webapp:
+    build:
+      context: ./finalproject
+      dockerfile: Dockerfile
+    container_name: internconnect-app
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=InternConnectDB;User Id=SA;Password=YourStrong@Passw0rd;TrustServerCertificate=True;Encrypt=True;
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - internconnect-net
+    restart: unless-stopped
+
+volumes:
+  sqlserver_data:
+
+networks:
+  internconnect-net:
+    driver: bridge

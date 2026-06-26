@@ -1,0 +1,1114 @@
+﻿@model finalproject.Models.EmployerDashboardViewModel
+@Html.AntiForgeryToken()
+@{
+    ViewData["Title"] = "Employer Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- ── TOP NAV ───────────────────────────────────────────────── -->
+<nav class="dash-nav">
+    <div class="nav-left">
+        <a href="#" class="nav-link active" onclick="showTab('home')">Home (Employer)</a>
+        <a href="#" class="nav-link" onclick="showTab('manage')">Manage Applications</a>
+        <a href="#" class="nav-btn" onclick="showTab('postjob')">Post a Job</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-icon">👤 @Model.Employer.CompanyName</span>
+        <a asp-action="Logout" class="btn-logout">🚪 Logout</a>
+    </div>
+</nav>
+
+<!-- ── PAGE HEADER ───────────────────────────────────────────── -->
+<div class="dash-header">
+    <h1>Employer Dashboard</h1>
+    <span class="stats">@Model.TotalPostings Job Postings, @Model.TotalApplicants Applicants</span>
+</div>
+
+@if (TempData["JobSuccess"] != null)
+{
+    <div class="alert-success">✅ @TempData["JobSuccess"]</div>
+}
+@if (TempData["JobError"] != null)
+{
+    <div class="alert-error">⚠️ @TempData["JobError"]</div>
+}
+
+<!-- ── MAIN LAYOUT ───────────────────────────────────────────── -->
+<div class="dash-body">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <strong>Dashboard</strong>
+            <a href="#" onclick="showTab('home')">Application Overview</a>
+            <a href="#" onclick="showTab('home')">Analyze Applicants</a>
+            <a href="#" onclick="showTab('postjob')">Post a Job</a>
+        </div>
+        <div class="sidebar-section">
+            <strong>Job Postings</strong>
+            <label><input type="radio" name="postSort"> By Job Title</label>
+            <label><input type="radio" name="postSort"> By Date</label>
+        </div>
+        <div class="sidebar-section">
+            <strong>Applications</strong>
+            <label><input type="checkbox"> By Job Title</label>
+            <label><input type="checkbox"> By Date</label>
+            <label><input type="checkbox"> Status</label>
+        </div>
+        <div class="sidebar-section">
+            <strong>Applications</strong>
+            <label><input type="checkbox"> Day 1 hours</label>
+            <label><input type="checkbox"> Last 3 hours</label>
+            <label><input type="checkbox"> All time</label>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dash-main">
+
+        <!-- ── TAB: HOME ──────────────────────────────────────── -->
+        <div id="tab-home" class="tab-content active">
+            <div class="two-col">
+
+                <!-- Applications Panel -->
+                <div class="panel applications-panel">
+                    <h2 class="panel-title">Review Student Applications &amp; Resume Analysis</h2>
+
+                    @if (!Model.Applications.Any())
+                    {
+                        <p class="empty-msg">No applications yet.</p>
+                    }
+
+                    
+                    @foreach (var app in Model.Applications)
+                    {
+                        var scoreColor = app.MatchScore >= 75 ? "#27ae60"
+                                       : app.MatchScore >= 50 ? "#e67e22" : "#c0392b";
+                        var scoreBg = app.MatchScore >= 75 ? "#d4edda"
+                                       : app.MatchScore >= 50 ? "#fff3cd" : "#f8d7da";
+
+                        <div class="app-card" id="card-@app.ApplicationId">
+                            <div class="app-top">
+                                <div class="app-left">
+                                    <div class="app-avatar">
+                                        <img src="~/images/student-avatar.svg" alt="Student" />
+                                    </div>
+                                    <div class="app-info">
+                                        <strong class="app-name">@app.StudentName</strong>
+                                        <span class="app-pos">@app.AppliedPosition</span>
+
+                                        <!-- Resume file indicator -->
+                                        @if (app.HasResume)
+                                        {
+                                            <div class="resume-file-row">
+                                                <span class="pdf-icon">📄</span>
+                                                <span class="resume-filename">@app.ResumeFileName</span>
+                                                <a href="/EmployerDashboard/DownloadResume?applicationId=@app.ApplicationId"
+                                                   class="btn-download-resume" target="_blank">
+                                                    ⬇ Download
+                                                </a>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="no-resume">⚠ No resume uploaded</span>
+                                        }
+
+                                        <!-- Analysis results -->
+                                        <div id="analysis-@app.ApplicationId">
+                                            @if (app.MatchScore.HasValue)
+                                            {
+                                                <div class="analysis-result">
+                                                    <!-- Score meter -->
+                                                    <div class="score-row">
+                                                        <span class="score-label">Resume Match Score</span>
+                                                        <span class="score-value"
+                                                              style="color:@scoreColor; background:@scoreBg">
+                                                            @app.MatchScore%
+                                                        </span>
+                                                    </div>
+                                                    <div class="score-bar">
+                                                        <div class="score-fill"
+                                                             style="width:@(app.MatchScore)%;
+                                                            background:@scoreColor">
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Matched keywords -->
+                                                    @if (app.MatchedKeywords.Any())
+                                                    {
+                                                        <div class="kw-section">
+                                                            <span class="kw-label">✅ Matched:</span>
+                                                            <div class="kw-tags">
+                                                                @foreach (var kw in app.MatchedKeywords.Take(8))
+                                                                {
+                                                                    <span class="kw-tag matched">@kw</span>
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                    }
+
+                                                    <!-- Missing keywords -->
+                                                    @if (app.MissingKeywords.Any())
+                                                    {
+                                                        <div class="kw-section">
+                                                            <span class="kw-label">❌ Missing:</span>
+                                                            <div class="kw-tags">
+                                                                @foreach (var kw in app.MissingKeywords.Take(6))
+                                                                {
+                                                                    <span class="kw-tag missing">@kw</span>
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <!-- Analyze button -->
+                                                @if (app.HasResume)
+                                                {
+                                                    <button class="btn-analyze"
+                                                            id="analyze-btn-@app.ApplicationId"
+                                                            onclick="analyzeResume(@app.ApplicationId)">
+                                                        🔍 Run Resume Analysis
+                                                    </button>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Notes panel -->
+                                <div class="app-right">
+                                    <label class="notes-label">Reviewer Notes</label>
+                                    <textarea class="notes-box"
+                                              id="notes-@app.ApplicationId"
+                                              placeholder="Add notes...">@app.ReviewerNotes</textarea>
+                                    <button class="btn-save-notes"
+                                            onclick="saveNotes(@app.ApplicationId)">
+                                        💾 Save Notes
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Action buttons -->
+                            <div class="app-actions">
+                                <button class="btn-accept"
+                                        onclick="updateStatus(@app.ApplicationId, 'accept')">
+                                    ✅ Accept [Score: 75%+]
+                                </button>
+                                <button class="btn-reject"
+                                        onclick="updateStatus(@app.ApplicationId, 'reject')">
+                                    ❌ Reject [Score: &lt;70%]
+                                </button>
+                                <div class="status-badge status-@app.Status.ToLower()"
+                                     id="status-@app.ApplicationId">
+                                    @(app.Status == "Accepted" ? "✅ Accepted" :
+                                      app.Status == "Rejected" ? "❌ Rejected" :
+                                      app.Status == "UnderReview" ? "🔄 Under Review" :
+                                      "⏳ Pending")
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Post a Job Panel -->
+                <!-- Post a Job Panel -->
+                <div class="panel post-panel" id="postjob-panel">
+                    <h2 class="panel-title">Post a Job Opening</h2>
+
+                    @if (TempData["JobSuccess"] != null)
+                    {
+                        <div class="post-alert-success">✅ @TempData["JobSuccess"]</div>
+                    }
+                    @if (TempData["JobError"] != null)
+                    {
+                        <div class="post-alert-error">⚠️ @TempData["JobError"]</div>
+                    }
+
+                    @*
+        CRITICAL: asp-controller and asp-action must match exactly.
+        All name="" attributes must match PostJobViewModel property names.
+    *@
+                    <form method="post"
+                          action="/EmployerDashboard/PostJob"
+                          id="postJobForm"
+                          novalidate>
+
+                        @Html.AntiForgeryToken()
+
+                        <!-- Job Title -->
+                        <div class="pj-form-group">
+                            <label class="pj-label">
+                                Job Title <span class="required-star">*</span>
+                            </label>
+                            <input type="text"
+                                   name="JobTitle"
+                                   id="jobTitleInput"
+                                   class="pj-input"
+                                   placeholder="e.g. Software Engineer Intern"
+                                   maxlength="150" />
+                            <span class="pj-error" id="jobTitleError"></span>
+                        </div>
+
+                        <!-- Company Name -->
+                        <div class="pj-form-group">
+                            <label class="pj-label">Company Name</label>
+                            <input type="text"
+                                   name="CompanyName"
+                                   class="pj-input"
+                                   value="@Model.Employer.CompanyName"
+                                   placeholder="Company name"
+                                   maxlength="150" />
+                        </div>
+
+                        <!-- Location + Deadline -->
+                        <div class="pj-form-row">
+                            <div class="pj-form-group">
+                                <label class="pj-label">Location</label>
+                                <select name="Location" class="pj-input">
+                                    <option value="">-- Select --</option>
+                                    <option value="Remote">Remote</option>
+                                    <option value="Karachi">Karachi</option>
+                                    <option value="Hyderabad">Hyderabad</option>
+                                    <option value="Sukkur">Sukkur</option>
+                                    <option value="Islamabad">Islamabad</option>
+                                    <option value="Lahore">Lahore</option>
+                                    <option value="Rawalpindi">Rawalpindi</option>
+                                    <option value="Peshawar">Peshawar</option>
+                                    <option value="Quetta">Quetta</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="pj-form-group">
+                                <label class="pj-label">Application Deadline</label>
+                                <input type="date"
+                                       name="Deadline"
+                                       class="pj-input"
+                                       min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            </div>
+                        </div>
+
+                        <!-- Salary + Job Type -->
+                        <div class="pj-form-row">
+                            <div class="pj-form-group">
+                                <label class="pj-label">Salary Details</label>
+                                <input type="text"
+                                       name="SalaryDetails"
+                                       class="pj-input"
+                                       placeholder="e.g. $25/hr or Negotiable"
+                                       maxlength="100" />
+                            </div>
+                            <div class="pj-form-group">
+                                <label class="pj-label">Job Type</label>
+                                <select name="JobType" class="pj-input">
+                                    <option value="Internship">Internship</option>
+                                    <option value="Full-time">Full-time</option>
+                                    <option value="Part-time">Part-time</option>
+                                    <option value="Internship/Full-time">
+                                        Internship / Full-time
+                                    </option>
+                                    <option value="Contract">Contract</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Job Description — plain textarea, NO contenteditable -->
+                        <div class="pj-form-group">
+                            <label class="pj-label">
+                                Job Description
+                                <span class="pj-hint">
+                                    (responsibilities, skills, company info)
+                                </span>
+                            </label>
+                            <textarea name="JobDescription"
+                                      id="jobDescInput"
+                                      class="pj-input pj-textarea"
+                                      rows="9"
+                                      maxlength="5000"
+                                      placeholder="Responsibilities:
+                            - Develop and maintain web applications
+                            - Collaborate with cross-functional teams
+
+                            Required Skills:
+                            - JavaScript, React, SQL
+                            - Strong communication skills
+
+                            Nice-to-haves:
+                            - Experience with AWS or Azure
+                            - Knowledge of Docker
+
+                            Company Info:
+                            - Fast-growing startup based in San Francisco"></textarea>
+                            <div class="pj-char-row">
+                                <span id="descCharCount">0</span>/5000 characters
+                            </div>
+                        </div>
+
+                        <!-- Submit -->
+                        <button type="button"
+                                class="btn-postjob"
+                                id="postJobBtn"
+                                onclick="submitPostJob()">
+                            📢 Post Job
+                        </button>
+
+                    </form>
+                </div>
+
+        <!-- ── TAB: MANAGE APPLICATIONS ─────────────────────── -->
+        <div id="tab-manage" class="tab-content">
+            <div class="panel" style="padding:24px">
+                <h2 class="panel-title">Manage Applications</h2>
+                <p style="color:#666">Filter and manage all student applications here.</p>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+@section Scripts {
+    <script>
+
+                  
+        // ── Tab switching ─────────────────────────────────────────
+        function showTab(name) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-link, .nav-btn').forEach(l => l.classList.remove('active'));
+
+            if (name === 'postjob') {
+                document.getElementById('tab-home').classList.add('active');
+                document.getElementById('postjob-panel').scrollIntoView({ behavior: 'smooth' });
+            } else {
+                document.getElementById('tab-' + name).classList.add('active');
+            }
+        }
+
+                        // ── Character counter ────────────────────────────────────────
+                const descTa = document.getElementById('jobDescInput');
+                const descCc = document.getElementById('descCharCount');
+                if (descTa && descCc) {
+                    descTa.addEventListener('input', () => {
+                        descCc.textContent = descTa.value.length;
+                    });
+                }
+
+                // ── Post Job submit with client-side validation ───────────────
+                function submitPostJob() {
+                    const titleInput = document.getElementById('jobTitleInput');
+                    const titleError = document.getElementById('jobTitleError');
+                    const btn        = document.getElementById('postJobBtn');
+
+                    // Clear previous errors
+                    titleError.textContent = '';
+                    titleInput.classList.remove('pj-input-error');
+
+                    // Validate
+                    if (!titleInput.value.trim()) {
+                        titleError.textContent = 'Job Title is required.';
+                        titleInput.classList.add('pj-input-error');
+                        titleInput.focus();
+                        return;
+                    }
+
+                    // Show loading state
+                    btn.textContent  = '⏳ Posting...';
+                    btn.disabled     = true;
+
+                    // Submit the form
+                    document.getElementById('postJobForm').submit();
+                }
+
+        // ── Rich text editor ──────────────────────────────────────
+        function fmt(cmd) { document.execCommand(cmd, false, null); }
+        function syncDesc() {
+            document.getElementById('jobDescHidden').value =
+                document.getElementById('jobDescEditor').innerHTML;
+        }
+
+        // ── AJAX: Analyze Resume ──────────────────────────────────
+                // ── Analyze Resume (real PDF analysis) ───────────────────────
+        async function analyzeResume(appId) {
+            const btn   = document.getElementById('analyze-btn-' + appId);
+            const token = document.querySelector(
+                          'input[name="__RequestVerificationToken"]').value;
+
+            // Show loading state
+            if (btn) {
+                btn.textContent = '⏳ Analyzing PDF...';
+                btn.disabled    = true;
+            }
+
+            try {
+                const res  = await fetch('/EmployerDashboard/AnalyzeResume', {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body:    `applicationId=${appId}&__RequestVerificationToken=${token}`
+                });
+
+                const data = await res.json();
+
+                if (!data.success) {
+                    document.getElementById('analysis-' + appId).innerHTML = `
+                        <div class="analysis-error">⚠ ${data.error}</div>`;
+                    return;
+                }
+
+                // Color based on score
+                const color = data.score >= 75 ? '#27ae60'
+                            : data.score >= 50 ? '#e67e22' : '#c0392b';
+                const bg    = data.score >= 75 ? '#d4edda'
+                            : data.score >= 50 ? '#fff3cd' : '#f8d7da';
+
+                // Suggestion badge
+                const suggClass = data.suggestion === 'Accept'  ? 'sugg-accept'
+                                : data.suggestion === 'Reject'  ? 'sugg-reject'
+                                : 'sugg-review';
+
+                document.getElementById('analysis-' + appId).innerHTML = `
+                    <div class="analysis-result">
+                        <div class="score-row">
+                            <span class="score-label">Resume Match Score</span>
+                            <span class="score-value"
+                                  style="color:${color}; background:${bg}">
+                                ${data.score}%
+                            </span>
+                            <span class="sugg-badge ${suggClass}">
+                                💡 Suggest: ${data.suggestion}
+                            </span>
+                        </div>
+
+                        <div class="score-bar">
+                            <div class="score-fill"
+                                 style="width:${data.score}%; background:${color}">
+                            </div>
+                        </div>
+
+                        <div class="resume-meta">
+                            📄 ${data.wordCount} words extracted from PDF
+                        </div>
+
+                        ${data.matched.length > 0 ? `
+                        <div class="kw-section">
+                            <span class="kw-label">✅ Matched Keywords (${data.matched.length}):</span>
+                            <div class="kw-tags">
+                                ${data.matched.slice(0,10).map(k =>
+                                  `<span class="kw-tag matched">${k}</span>`).join('')}
+                            </div>
+                        </div>` : ''}
+
+                        ${data.missing.length > 0 ? `
+                        <div class="kw-section">
+                            <span class="kw-label">❌ Missing Keywords (${data.missing.length}):</span>
+                            <div class="kw-tags">
+                                ${data.missing.slice(0,8).map(k =>
+                                  `<span class="kw-tag missing">${k}</span>`).join('')}
+                            </div>
+                        </div>` : ''}
+
+                        ${data.resumePreview ? `
+                        <div class="resume-preview-toggle">
+                            <button onclick="togglePreview(${appId})"
+                                    class="btn-preview-toggle">
+                                👁 View Extracted Text
+                            </button>
+                            <div id="preview-${appId}"
+                                 class="resume-preview" style="display:none">
+                                ${data.resumePreview}
+                            </div>
+                        </div>` : ''}
+                    </div>`;
+
+                // Update status badge
+                document.getElementById('status-' + appId).textContent =
+                    '🔄 Under Review';
+                document.getElementById('status-' + appId).className =
+                    'status-badge status-underreview';
+
+            } catch (err) {
+                document.getElementById('analysis-' + appId).innerHTML =
+                    `<div class="analysis-error">⚠ Analysis failed: ${err.message}</div>`;
+            }
+        }
+
+        function togglePreview(appId) {
+            const el = document.getElementById('preview-' + appId);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // ── AJAX: Accept / Reject ─────────────────────────────────
+        async function updateStatus(appId, action) {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+            const url = action === 'accept'
+                ? '/EmployerDashboard/Accept'
+                : '/EmployerDashboard/Reject';
+
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `applicationId=${appId}&__RequestVerificationToken=${token}`
+            });
+            const data = await res.json();
+            if (data.success) {
+                const badge = document.getElementById('status-' + appId);
+                badge.textContent = data.status;
+                badge.className = 'status-badge status-' + data.status.toLowerCase();
+            }
+        }
+
+        // ── AJAX: Save Notes ──────────────────────────────────────
+        async function saveNotes(appId) {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+            const notes = document.getElementById('notes-' + appId).value;
+            await fetch('/EmployerDashboard/SaveNotes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `applicationId=${appId}&notes=${encodeURIComponent(notes)}&__RequestVerificationToken=${token}`
+            });
+            alert('Notes saved!');
+        }
+    </script>
+}
+
+@functions {
+    string GetStatusLabel(string status) => status switch
+    {
+        "Accepted" => "✅ Accepted",
+        "Rejected" => "❌ Rejected",
+        "UnderReview" => "🔄 Under Review",
+        "ActionRequired" => "⚠️ Action Required",
+        _ => "⏳ Pending"
+    };
+}
+
+<style>
+    * {
+    box-sizing: border-box;
+    }
+
+    body {
+    background: #f0ede8;
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    }
+
+    /* Nav */
+    .dash-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    border-bottom: 1px solid #ddd;
+    padding: 0 24px;
+    height: 56px;
+    }
+
+    .nav-left {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    }
+
+    .nav-link {
+    padding: 18px 16px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: #333;
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+    }
+
+    .nav-link.active {
+    border-bottom-color: #1a3a6b;
+    color: #1a3a6b;
+    }
+
+    .nav-btn {
+    padding: 8px 16px;
+    background: #1a3a6b;
+    color: #fff;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    margin-left: 8px;
+    }
+
+    .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    }
+
+    .user-icon {
+    font-size: 0.9rem;
+    color: #333;
+    }
+
+    .btn-logout {
+    padding: 7px 14px;
+    background: #1a3a6b;
+    color: #fff;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    text-decoration: none;
+    }
+
+    /* Header */
+    .dash-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px 10px;
+    }
+
+    .dash-header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+    }
+
+    .stats {
+    font-size: 0.9rem;
+    color: #555;
+    }
+
+    /* Layout */
+    .dash-body {
+    display: flex;
+    gap: 0;
+    min-height: calc(100vh - 120px);
+    }
+
+    /* Sidebar */
+    .sidebar {
+    width: 210px;
+    flex-shrink: 0;
+    background: #fff;
+    border-right: 1px solid #e0e0e0;
+    padding: 20px 16px;
+    }
+
+    .sidebar-section {
+    margin-bottom: 22px;
+    }
+
+    .sidebar-section strong {
+    display: block;
+    font-size: 0.85rem;
+    color: #222;
+    margin-bottom: 8px;
+    }
+
+    .sidebar-section a {
+    display: block;
+    font-size: 0.82rem;
+    color: #1a3a6b;
+    text-decoration: none;
+    padding: 3px 0;
+    }
+
+    .sidebar-section label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: #444;
+    padding: 2px 0;
+    cursor: pointer;
+    }
+
+    /* Main */
+    .dash-main {
+    flex: 1;
+    padding: 16px 20px;
+    overflow-x: hidden;
+    }
+
+    .tab-content {
+    display: none;
+    }
+
+    .tab-content.active {
+    display: block;
+    }
+
+    .two-col {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 18px;
+    }
+
+    /* Panel */
+    .panel {
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid #e0e0e0;
+    overflow: hidden;
+    }
+
+    .panel-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #222;
+    padding: 16px 18px 10px;
+    border-bottom: 1px solid #eee;
+    margin: 0;
+    }
+
+    .empty-msg {
+    padding: 20px 18px;
+    color: #888;
+    font-size: 0.9rem;
+    }
+
+    /* Application Card */
+    .app-card {
+    border-bottom: 1px solid #eee;
+    padding: 16px 18px;
+    }
+
+    .app-top {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 12px;
+    }
+
+    .app-left {
+    display: flex;
+    gap: 12px;
+    flex: 1;
+    }
+
+    .app-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #e8e4dd;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    }
+
+    .app-avatar img {
+    width: 48px;
+    }
+
+    .app-info {
+    flex: 1;
+    }
+
+    .app-name {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #222;
+    }
+
+    .app-pos {
+    display: block;
+    font-size: 0.82rem;
+    color: #666;
+    margin-bottom: 6px;
+    }
+
+    /* Notes */
+    .app-right {
+    width: 200px;
+    flex-shrink: 0;
+    }
+
+    .notes-label {
+    font-size: 0.78rem;
+    color: #555;
+    display: block;
+    margin-bottom: 4px;
+    }
+
+    .notes-box {
+    width: 100%;
+    height: 90px;
+    padding: 8px;
+    border: 1px solid #ccc;
+    }
+
+    /* Resume file row */
+    .resume-file-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 5px 0;
+    font-size: 0.8rem;
+    }
+
+    .pdf-icon {
+    font-size: 1rem;
+    }
+
+    .resume-filename {
+    color: #444;
+    font-weight: 500;
+    }
+
+    .btn-download-resume {
+    padding: 2px 8px;
+    background: #1a3a6b;
+    color: #fff;
+    border-radius: 4px;
+    font-size: 0.74rem;
+    text-decoration: none;
+    }
+
+    .no-resume {
+    font-size: 0.78rem;
+    color: #e67e22;
+    }
+
+    /* Score bar */
+    .score-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+    }
+
+    .score-label {
+    font-size: 0.8rem;
+    color: #555;
+    font-weight: 600;
+    }
+
+    .score-value {
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    }
+
+    .score-bar {
+    height: 8px;
+    background: #e0e0e0;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    }
+
+    .score-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s ease;
+    }
+
+    .resume-meta {
+    font-size: 0.75rem;
+    color: #888;
+    margin-bottom: 6px;
+    }
+
+    /* Keyword tags */
+    .kw-section {
+    margin-bottom: 6px;
+    }
+
+    .kw-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #333;
+    }
+
+    .kw-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+    }
+
+    .kw-tag {
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    }
+
+    .kw-tag.matched {
+    background: #d4edda;
+    color: #155724;
+    }
+
+    .kw-tag.missing {
+    background: #f8d7da;
+    color: #721c24;
+    }
+
+    /* Suggestion badge */
+    .sugg-badge {
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    }
+
+    .sugg-accept {
+    background: #d4edda;
+    color: #155724;
+    }
+
+    .sugg-reject {
+    background: #f8d7da;
+    color: #721c24;
+    }
+
+    .sugg-review {
+    background: #fff3cd;
+    color: #856404;
+    }
+
+    /* Resume preview */
+    .btn-preview-toggle {
+    margin-top: 6px;
+    padding: 4px 10px;
+    border: 1px solid #ccc;
+    background: #fff;
+    border-radius: 4px;
+    font-size: 0.76rem;
+    cursor: pointer;
+    }
+
+    .resume-preview {
+    margin-top: 8px;
+    padding: 10px;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+    font-size: 0.75rem;
+    color: #555;
+    line-height: 1.5;
+    max-height: 150px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    }
+
+    .analysis-error {
+    background: #fff3cd;
+    color: #856404;
+    padding: 8px 12px;
+    border-radius: 5px;
+    font-size: 0.82rem;
+    margin-top: 6px;
+    }
+
+    button, .btn, .btn-accept, .btn-reject, .btn-analyze, .btn-postjob {
+    transition: all 0.2s ease-in-out;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+
+/* Primary buttons */
+.btn-accept, .btn-postjob {
+    background: linear-gradient(135deg, #1a3a6b, #2b5aa6);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(26, 58, 107, 0.2);
+}
+
+.btn-accept:hover, .btn-postjob:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(26, 58, 107, 0.3);
+}
+
+/* Reject button (danger style) */
+.btn-reject {
+    background: linear-gradient(135deg, #c0392b, #e74c3c);
+    color: white;
+}
+
+.btn-reject:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(192, 57, 43, 0.3);
+}
+
+/* Analyze button */
+.btn-analyze {
+    background: #1a3a6b;
+    border-radius: 6px;
+}
+
+.btn-analyze:hover {
+    background: #244b86;
+    transform: scale(1.03);
+}
+
+/* Post Job Form */
+.pj-form-group  { margin-bottom: 13px; }
+.pj-label {
+    display: block; font-size: 0.83rem;
+    font-weight: 600; color: #333; margin-bottom: 4px;
+}
+.pj-hint { font-weight: 400; color: #888; font-size: 0.76rem; }
+.required-star { color: #c0392b; }
+
+.pj-input {
+    width: 100%; padding: 9px 11px;
+    border: 1.5px solid #ccc; border-radius: 6px;
+    font-size: 0.88rem; font-family: 'Segoe UI', sans-serif;
+    background: #fff; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-sizing: border-box;
+}
+.pj-input:focus {
+    border-color: #1a3a6b;
+    box-shadow: 0 0 0 3px rgba(26,58,107,0.08);
+}
+.pj-input-error { border-color: #c0392b !important; }
+
+.pj-textarea {
+    resize: vertical; min-height: 180px;
+    line-height: 1.6; white-space: pre;
+}
+
+.pj-form-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.pj-error {
+    display: block; font-size: 0.78rem;
+    color: #c0392b; margin-top: 3px;
+}
+
+.pj-char-row {
+    text-align: right; font-size: 0.74rem;
+    color: #999; margin-top: 3px;
+}
+
+.btn-postjob {
+    width: 100%; padding: 13px;
+    background: #1a3a6b; color: #fff;
+    font-size: 0.95rem; font-weight: 700;
+    border: none; border-radius: 6px;
+    cursor: pointer; margin-top: 6px;
+    transition: background 0.2s;
+}
+.btn-postjob:hover    { background: #253f6e; }
+.btn-postjob:disabled {
+    background: #90a4c4; cursor: not-allowed;
+}
+
+.post-alert-success {
+    background: #d1e7dd; color: #0f5132;
+    padding: 10px 14px; border-radius: 6px;
+    margin-bottom: 14px; font-size: 0.88rem;
+}
+.post-alert-error {
+    background: #f8d7da; color: #842029;
+    padding: 10px 14px; border-radius: 6px;
+    margin-bottom: 14px; font-size: 0.88rem;
+}
+    </style>

@@ -1,0 +1,67 @@
+﻿
+@{ ViewData["Title"] = "Review & Submit"; Layout = "~/Views/Shared/_Layout.cshtml";
+   var s1 = ViewBag.Step1 as finalproject.Models.EmployerStep1ViewModel;
+   var s2 = ViewBag.Step2 as finalproject.Models.EmployerStep2ViewModel;
+   var s3 = ViewBag.Step3 as finalproject.Models.EmployerStep3ViewModel; }
+
+<div class="signup-wrapper">
+  <div class="signup-card">
+    <div class="card-header">EMPLOYER SIGN UP</div>
+    <div class="card-body" style="display:block; padding: 32px 36px;">
+
+      <h2 class="card-title" style="text-align:center; margin-bottom:28px;">
+        Review &amp; Submit
+      </h2>
+
+      @await Html.PartialAsync("_StepProgress", 4)
+
+      <div class="review-section">
+        <div class="review-header">
+          Company Profile
+          <a asp-action="Step1" class="edit-link">Edit</a>
+        </div>
+        <div class="review-grid">
+          <div><strong>Company:</strong> @s1?.CompanyName</div>
+          <div><strong>Industry:</strong> @s1?.Industry</div>
+          <div><strong>Website:</strong> @s1?.Website</div>
+          <div><strong>Address:</strong> @s1?.CompanyAddress</div>
+        </div>
+      </div>
+
+      <div class="review-section">
+        <div class="review-header">
+          Contact Info
+          <a asp-action="Step2" class="edit-link">Edit</a>
+        </div>
+        <div class="review-grid">
+          <div><strong>Name:</strong> @s2?.ContactPersonName</div>
+          <div><strong>Title:</strong> @s2?.JobTitle</div>
+          <div><strong>Email:</strong> @s2?.Email</div>
+          <div><strong>Phone:</strong> @s2?.PhoneNumber</div>
+        </div>
+      </div>
+
+      <div class="review-section">
+        <div class="review-header">
+          Job Details
+          <a asp-action="Step3" class="edit-link">Edit</a>
+        </div>
+        <div class="review-grid">
+          <div><strong>Role:</strong> @s3?.InternshipRole</div>
+          <div><strong>Type:</strong> @s3?.InternshipType</div>
+          <div><strong>Duration:</strong> @s3?.Duration</div>
+          <div><strong>Paid:</strong> @(s3?.IsPaid == true ? "Yes" : "No")</div>
+          <div style="grid-column:1/-1"><strong>Description:</strong> @s3?.JobDescription</div>
+        </div>
+      </div>
+
+      <form asp-action="Submit" method="post" style="text-align:center; margin-top:24px;">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn-next" style="width:320px;">
+          Submit &amp; Create Account
+        </button>
+      </form>
+
+    </div>
+  </div>
+</div>

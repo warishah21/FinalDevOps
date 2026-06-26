@@ -1,0 +1,402 @@
+﻿@model finalproject.Models.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login - internConnect";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="login-wrapper">
+    <div class="login-card">
+
+        <div class="card-header">
+            STUDENT &amp; EMPLOYER LOGIN
+        </div>
+
+        <div class="card-body">
+            <div class="form-section">
+                <h2 class="card-title">Access your internConnect Account</h2>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert-error">
+                        @Html.ValidationSummary(false)
+                    </div>
+                }
+
+                <form asp-action="Login" asp-controller="Home" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="UserType" />
+
+                    <div class="form-group">
+                        <label asp-for="Email">Email Address</label>
+                        <input asp-for="Email" type="email" class="form-control"
+                               placeholder="" autocomplete="email" />
+                        <span asp-validation-for="Email" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Password">Password</label>
+                        <div class="password-wrapper">
+                            <input asp-for="Password" type="password" class="form-control"
+                                   id="passwordInput" autocomplete="current-password" />
+                            <button type="button" class="toggle-password"
+                                    onclick="togglePassword()" title="Show/Hide password">
+                                <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg"
+                                     width="20" height="20" viewBox="0 0 24 24"
+                                     fill="none" stroke="#888" stroke-width="2"
+                                     stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20
+                                    C7 20 2.73 16.39 1 12
+                                    a10.07 10.07 0 0 1 2.06-3.94" />
+                                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4
+                                    c5 0 9.27 3.61 11 8
+                                    a10.12 10.12 0 0 1-1.17 2.06" />
+                                    <line x1="1" y1="1" x2="23" y2="23" />
+                                </svg>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="field-error"></span>
+                    </div>
+
+                    <div class="form-check">
+                        <input asp-for="RememberMe" type="checkbox" id="rememberMe" />
+                        <label for="rememberMe">Remember Me</label>
+                    </div>
+
+                    <button type="submit" class="btn-login">LOG IN</button>
+                </form>
+
+                <div class="form-links">
+                    <a asp-action="ForgotPassword"
+                       asp-route-userType="@Model.UserType">Forgot Password?</a>
+                    <p>
+                        Don't have an account?
+                        <a asp-action="@(Model.UserType == "Student" ? "StudentSignUp" : "EmployerSignUp")">
+                            Sign Up
+                        </a>
+                    </p>
+                </div>
+
+                <div class="divider"><span>or</span></div>
+
+                <div class="social-login">
+                    <a href="/auth/google?userType=@Model.UserType" class="social-btn google-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24">
+                            <path fill="#4285F4"
+                                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92
+                            c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57
+                            c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                            <path fill="#34A853"
+                                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77
+                            c-.98.66-2.23 1.06-3.71 1.06
+                            -2.86 0-5.29-1.93-6.16-4.53H2.18v2.84
+                            C3.99 20.53 7.7 23 12 23z" />
+                            <path fill="#FBBC05"
+                                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09
+                            s.13-1.43.35-2.09V7.07H2.18
+                            C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" />
+                            <path fill="#EA4335"
+                                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15
+                            C17.45 2.09 14.97 1 12 1
+                            7.7 1 3.99 3.47 2.18 7.07l3.66 2.84
+                            c.87-2.6 3.3-4.53 6.16-4.53z" />
+                        </svg>
+                        Log in with Google
+                    </a>
+
+                    <span class="social-or">or</span>
+
+                    <a href="/auth/linkedin?userType=@Model.UserType" class="social-btn linkedin-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+                            <path d="M20.447 20.452h-3.554v-5.569
+                            c0-1.328-.027-3.037-1.852-3.037
+                            -1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046
+                            c.477-.9 1.637-1.85 3.37-1.85
+                            3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433
+                            a2.062 2.062 0 0 1-2.063-2.065
+                            2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452z
+                            M22.225 0H1.771C.792 0 0 .774 0 1.729v20.542
+                            C0 23.227.792 24 1.771 24h20.451
+                            C23.2 24 24 23.227 24 22.271V1.729
+                            C24 .774 23.2 0 22.222 0h.003z" />
+                        </svg>
+                        Log in with LinkedIn
+                    </a>
+                </div>
+
+            </div>
+
+            <div class="illustration-section">
+                <img src="~/images/login-illustration.svg" alt="Students and Employers" />
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('passwordInput');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+    </script>
+}
+
+<style>
+    body {
+        background-color: #f0ede8;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .login-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - 120px);
+        padding: 30px 16px;
+    }
+
+    .login-card {
+        background: #fff;
+        border-radius: 10px;
+        overflow: hidden;
+        width: 100%;
+        max-width: 900px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    .card-header {
+        background-color: #1a3a6b;
+        color: #fff;
+        text-align: center;
+        padding: 18px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .card-body {
+        display: flex;
+        padding: 40px 40px 36px;
+        gap: 30px;
+        background: #eef1f8;
+    }
+
+    .form-section {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .card-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 28px;
+        line-height: 1.3;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+        .form-group label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+    .form-control {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 0.95rem;
+        background: #fff;
+        box-sizing: border-box;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+
+        .form-control:focus {
+            border-color: #1a3a6b;
+        }
+
+    .password-wrapper {
+        position: relative;
+    }
+
+        .password-wrapper .form-control {
+            padding-right: 44px;
+        }
+
+    .toggle-password {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .form-check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+
+        .form-check input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .form-check label {
+            font-size: 0.95rem;
+            color: #333;
+            cursor: pointer;
+        }
+
+    .btn-login {
+        width: 100%;
+        padding: 14px;
+        background-color: #1a3a6b;
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+        .btn-login:hover {
+            background-color: #15306080;
+        }
+
+    .form-links {
+        text-align: center;
+        margin-top: 16px;
+    }
+
+        .form-links a {
+            color: #1a3a6b;
+            text-decoration: underline;
+            font-size: 0.95rem;
+        }
+
+        .form-links p {
+            font-size: 0.95rem;
+            color: #444;
+            margin-top: 8px;
+        }
+
+    .divider {
+        text-align: center;
+        margin: 18px 0 14px;
+        position: relative;
+    }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            border-top: 1px solid #ccc;
+        }
+
+        .divider span {
+            background: #eef1f8;
+            padding: 0 10px;
+            position: relative;
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+    .social-login {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .social-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 16px;
+        border-radius: 5px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        text-decoration: none;
+        border: 1px solid #ccc;
+        background: #fff;
+        color: #333;
+        transition: box-shadow 0.2s;
+    }
+
+        .social-btn:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        }
+
+    .linkedin-btn {
+        background-color: #0077b5;
+        color: #fff;
+        border-color: #0077b5;
+    }
+
+    .social-or {
+        font-size: 0.9rem;
+        color: #777;
+    }
+
+    .illustration-section {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        flex: 0 0 300px;
+    }
+
+        .illustration-section img {
+            max-width: 100%;
+            max-height: 340px;
+            object-fit: contain;
+        }
+
+    .field-error {
+        color: #c0392b;
+        font-size: 0.82rem;
+        margin-top: 3px;
+        display: block;
+    }
+
+    .alert-error {
+        background: #fdecea;
+        border: 1px solid #f5c6cb;
+        border-radius: 5px;
+        padding: 10px 14px;
+        color: #c0392b;
+        font-size: 0.9rem;
+        margin-bottom: 16px;
+    }
+
+    @@media (max-width: 700px) {
+        .illustration-section {
+            display: none;
+        }
+
+        .card-body {
+            padding: 28px 20px;
+        }
+    }
+</style>

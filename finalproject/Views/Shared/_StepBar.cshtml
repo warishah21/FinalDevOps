@@ -1,0 +1,29 @@
+﻿@model int
+@{
+    var labels = new[] { "Personal Info", "Education", "Experience", "Resume" };
+}
+<div class="step-progress">
+    @for (int i = 0; i < labels.Length; i++)
+    {
+        var cls = (i + 1) == Model ? "active"
+                : (i + 1 < Model) ? "done" : "";
+        <div class="step-item @cls">
+            <div class="step-circle">
+                @if (i + 1 < Model)
+                {
+                    <span>✓</span>
+                }
+                else
+                {
+
+                    <span>@(i + 1)</span>
+                }
+            </div>
+            <span class="step-label">@labels[i]</span>
+        </div>
+        @if (i < labels.Length - 1)
+        {
+            <div class="step-connector @(i + 1 < Model ? "done" : "")"></div>
+        }
+    }
+</div>

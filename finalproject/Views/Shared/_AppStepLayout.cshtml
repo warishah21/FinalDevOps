@@ -1,0 +1,38 @@
+﻿@{
+    var job = ViewBag.Job as finalproject.Models.JobPosting;
+    var step = ViewBag.CurrentStep ?? 1;
+    var steps = new[] { "Personal Info", "Education", "Experience", "Resume" };
+}
+
+<nav class="dash-nav">
+    <div class="nav-links">
+        <a class="nav-link active" asp-controller="StudentDashboard" asp-action="Index">Home Page</a>
+        <a class="nav-link" asp-controller="StudentDashboard" asp-action="MyJobs">My Jobs</a>
+        <a class="nav-link" asp-controller="StudentDashboard" asp-action="Profile">Profile Page</a>
+    </div>
+    <a asp-controller="StudentDashboard" asp-action="Logout" class="btn-logout">👤 Logout</a>
+</nav>
+
+<div class="apply-wrapper">
+    <div class="apply-card">
+        <h2 class="apply-title">
+            Apply to @job?.JobTitle - @(job?.CompanyName ?? job?.Employer?.CompanyName)
+        </h2>
+
+        <div class="step-progress">
+            @for (int i = 0; i < steps.Length; i++)
+            {
+                <div class="step-item @(i + 1 == step ? "active" : i + 1 < step ? "done" : "")">
+                    <div class="step-circle">@(i + 1)</div>
+                    <span class="step-label">@steps[i]</span>
+                </div>
+                @if (i < steps.Length - 1)
+                {
+                    <div class="step-line @(i + 1 < step ? "done" : "")"></div>
+                }
+            }
+        </div>
+
+        @RenderBody()
+    </div>
+</div>

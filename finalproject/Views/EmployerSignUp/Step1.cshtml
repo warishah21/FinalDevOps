@@ -1,0 +1,62 @@
+﻿@model finalproject.Models.EmployerStep1ViewModel
+@{
+    ViewData["Title"] = "Employer Sign Up - Step 1"; Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="signup-wrapper">
+    <div class="signup-card">
+        <div class="card-header">EMPLOYER SIGN UP</div>
+        <div class="card-body">
+
+            <div class="left-section">
+                <h2 class="card-title">Join the internConnect network and find your next star intern</h2>
+
+                @await Html.PartialAsync("_StepProgress", 1)
+
+                <h3 class="step-title">Step 1: Company Profile</h3>
+
+                <form asp-action="Step1" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="CompanyName">Company Name</label>
+                            <input asp-for="CompanyName" class="form-control" />
+                            <span asp-validation-for="CompanyName" class="field-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="Industry">Industry</label>
+                            <input asp-for="Industry" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="Website">Website URL</label>
+                            <input asp-for="Website" class="form-control" placeholder="https://" />
+                            <span asp-validation-for="Website" class="field-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="CompanyAddress">Company Address</label>
+                            <input asp-for="CompanyAddress" class="form-control" />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-next">Next Step</button>
+                </form>
+
+                <p class="login-link">
+                    Already have an account?
+                    <a asp-controller="Home" asp-action="Login" asp-route-userType="Employer">Log in here.</a>
+                </p>
+            </div>
+
+            <div class="illustration">
+                <img src="~/images/employer.svg" alt="Employer" />
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

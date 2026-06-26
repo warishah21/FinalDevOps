@@ -1,0 +1,59 @@
+﻿@model finalproject.Models.AppStep4ViewModel
+@{
+    Layout = null;
+}
+@await Html.PartialAsync("_AppNavBar")
+
+<div class="apply-wrapper">
+    <div class="apply-card">
+        <h2 class="apply-title">
+            Apply to @ViewBag.Job?.JobTitle - @(ViewBag.Job?.CompanyName ?? ViewBag.Job?.Employer?.CompanyName)
+        </h2>
+
+        @await Html.PartialAsync("_StepBar", 4)
+
+        <form asp-action="Step4" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="JobId" />
+
+            <h3 class="section-title">Resume</h3>
+
+            <div class="upload-zone" onclick="document.getElementById('resumeInput').click()">
+                <div class="upload-icon">📄</div>
+                <p>Click to upload your resume</p>
+                <span>PDF, DOC, DOCX — max 5MB</span>
+                <input type="file" id="resumeInput" name="ResumeFile"
+                       accept=".pdf,.doc,.docx" style="display:none"
+                       onchange="showFileName(this)" />
+            </div>
+            <div id="fileNameDisplay" class="file-name-display"></div>
+
+            <div class="form-group" style="margin-top:18px">
+                <label>Cover Letter (optional)</label>
+                <textarea asp-for="CoverLetter" class="form-control" rows="5"
+                          placeholder="Tell the employer why you're a great fit..."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <a asp-action="Step3" asp-route-jobId="@Model.JobId" class="btn-back">← Back</a>
+                <button type="submit" class="btn-submit">Submit Application ✓</button>
+            </div>
+
+            <div style="text-align:center; margin-top:12px">
+                <a asp-controller="StudentDashboard" asp-action="Index"
+                   class="save-exit">Save &amp; Exit</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function showFileName(input) {
+            const display = document.getElementById('fileNameDisplay');
+            display.textContent = input.files[0]
+                ? '📎 ' + input.files[0].name
+                : '';
+        }
+    </script>
+}
